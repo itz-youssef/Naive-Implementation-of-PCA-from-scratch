@@ -1,98 +1,38 @@
-4.1 Dataset Selection & Description
-two distinct datasets were selected to evaluate the performance of Naive Bayes and reduction techniques on different data types.
+# Principal Component Analysis from Scratch | Naive Bayes Study
 
-Dataset 1: Categorical Data
-Name: Mushroom Classification Dataset.
-Source: Kaggle.
-Justification: This dataset is ideal for categorical classification because all of its 22 features (e.g., cap-shape, odor, spore-print-color) are discrete categories.
-Size: 8,124 instances.
-Number of Features: 22 categorical features.
-Class Distribution: 4,208 Edible (51.8%) vs. 3,916 Poisonous (48.2%).
-Dataset 2: Numerical Data
-Name: Breast Cancer Wisconsin (Diagnostic) Dataset.
-Source: Scikit-learn built-in datasets
-Justification: This dataset is perfectly suited for numerical classification as it contains continuous computed features (e.g., mean radius, mean texture, mean smoothness) from digitized images of fine needle aspirates (FNA) of breast masses.
-Size: 569 instances.
-Number of Features: 30 continuous numerical features.
-Class Distribution: 357 Benign (62.7%) vs. 212 Malignant (37.3%).
-4.2 Implementation Details: PCA From Scratch
-The Principal Component Analysis (PCA) algorithm was implemented from scratch using fundamental NumPy operations. The implementation follows these key mathematical steps:
+![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white) ![Jupyter](https://img.shields.io/badge/Jupyter-Notebook-F37626?logo=jupyter&logoColor=white)
 
-Standardization (Mean Centering & Scaling): Before applying PCA, the data must be scaled so that each feature contributes equally. We calculate the mean  
-μ
-  and standard deviation  
-σ
-  for each feature.
-Z
-=
-X
-−
-μ
-σ
- 
-Purpose: Ensures that features with larger scales do not dominate the variance calculations.
+A mathematical ML experiment comparing raw features, feature selection and a NumPy implementation of Principal Component Analysis on categorical and numerical data.
 
-Covariance Matrix Calculation: We compute the covariance matrix to understand how the variables relate to one another and vary together.
-C
-=
-1
-n
-−
-1
-Z
-T
-Z
- 
-Purpose: Captures the linear relationships (correlations) between all pairs of features.
+## From linear algebra to implementation
 
-Eigendecomposition: We calculate the eigenvalues  
-λ
-  and eigenvectors  
-v
-  of the covariance matrix using np.linalg.eigh.
-C
-v
-=
-λ
-v
- 
-Purpose: Eigenvectors represent the directions of maximum variance (Principal Components), and eigenvalues represent the magnitude of variance in those directions. The eigenvectors are then sorted in descending order based on their corresponding eigenvalues.
+1. Standardize features using the training mean and standard deviation.
+2. Compute the covariance matrix, use `np.linalg.eigh` and order eigenvectors by eigenvalue.
+3. Project samples onto the selected principal components.
+4. Train Naive Bayes and compare with feature-selection and full-feature baselines.
 
-Projection (Dimensionality Reduction): We select the top  
-k
-  eigenvectors (forming a projection matrix  
-W
- ) and project the original standardized data onto this new lower-dimensional space.
-X
-p
-c
-a
-=
-Z
-⋅
-W
- 
-Purpose: Transforms the dataset into a new space with reduced dimensions while retaining the maximum possible variance.
+The experiments use Mushroom classification (categorical inputs with ordinal encoding) and scikit-learn's Breast Cancer Wisconsin dataset (numerical inputs). Chi-square and mutual information are used for feature selection; CategoricalNB/GaussianNB are used as appropriate.
 
-4.3 Results and Comparison
-Comparison Table
-Experiment	Dataset 1: Mushroom (Categorical)	Dataset 2: Breast Cancer (Numerical)
-Exp 0: Baseline (All Features)	94.59%	94.15%
-Exp A: Feature Selection	94.30%	94.15%
-Exp B: PCA (From Scratch)	94.75%	92.98%
-Questions
-1. How did Naive Bayes perform on categorical versus numerical data? Naive Bayes generally performs exceptionally well on the categorical data (Mushroom dataset) using CategoricalNB, often achieving near-perfect accuracy. This is because the features have very strong, distinct conditional probabilities for each class. On the numerical data (Breast Cancer) using GaussianNB, it also performs very well but slightly lower than the categorical, as it assumes the numerical features follow a strict normal (Gaussian) distribution, which might not be perfectly true for all features.
+## Recorded notebook results
 
-2. Which approach achieved better results for each dataset? Why?
+| Dataset | Baseline | Feature selection | Best PCA configuration |
+|---|---:|---:|---:|
+| Mushroom | 94.59% | 94.30% | 94.75% (21 components) |
+| Breast Cancer | 94.15% | 94.15% | 92.98% (5 components) |
 
-For the Numerical Dataset: Feature Selection or Baseline usually yields the best accuracy. PCA also performs well but might drop a slight percentage of accuracy due to information loss during dimensionality reduction.
-For the Categorical Dataset: Baseline and PCA perform best.
-3. How did both methods compare to the baseline model?
+The notebook includes confusion matrices, classification reports and a discussion of interpretability versus dimensionality reduction.
 
-Feature Selection: Often matches or very slightly increasse compared to the baseline accuracy, offers the advantage of a simpler, faster model with fewer features.
-PCA: Slightly lower accuracy than the baseline (since variance is reduced), but it significantly reduces dimensionality while maintaining highly competitive predictive power, especially for the numerical dataset.
-4. What are the trade-offs between feature selection and feature reduction?
+## Reproduce the experiment
 
-Feature Selection: Keeps original features, making the model highly interpretable (we know exactly which features are important). However, it completely discards the less selected features, potentially losing some hidden patterns.
-Feature Reduction (PCA): Combines features into new Principal Components. It retains the core variance from all features, making it great for handling multicollinearity. The trade-off is a complete loss of interpretability—the new components are mathematical constructs, not real-world features.
-5. Is PCA appropriate for categorical data? Discuss any issues observed. Theoretically, PCA is NOT appropriate for categorical data. PCA relies on variance, Euclidean distances, and linear relationships. When categorical variables are encoded into numbers, these numbers represent distinct categories, not mathematical magnitudes. Therefore, calculating the "mean" or "variance" of categories like "red", "blue", and "green" is mathematically meaningless. While the code will execute it, the resulting principal components lose their logical meaning, and the model's accuracy often drops compared to using standard categorical methods.
+1. Clone this repository and open [`20230519-20230182.ipynb`](20230519-20230182.ipynb) in Jupyter or a hosted notebook environment.
+2. Install the dependencies (prefer a fresh virtual environment):
+
+   ```bash
+   pip install numpy pandas matplotlib seaborn scikit-learn jupyter
+   ```
+3. Place the Mushroom Classification CSV as `mushrooms.csv` alongside the notebook; the breast cancer data loads through scikit-learn.
+4. Run the notebook from top to bottom.
+
+## Interpretation and limitations
+
+The component count is selected using test accuracy in the experiment; a validation set or nested cross-validation is needed for an unbiased final estimate. Ordinal category encoding also imposes artificial distances. No clinical use is intended.
